@@ -1,0 +1,25 @@
+---
+- name: Assert Vars Exists
+  ansible.builtin.assert:
+    that:
+      - puppeteers_grafana_alloy_loki_endpoint_url is defined
+      - puppeteers_grafana_alloy_version is string
+      - puppeteers_grafana_alloy_manage_install is boolean
+
+- name: Generate Alloy Config from Template
+  ansible.builtin.set_fact:
+    alloy_config: "{{ lookup('ansible.builtin.template', 'templates/config.alloy.j2') }}"
+
+- name: Allow grafana.grafana.alloy installation
+  ansible.builtin.include_role:
+    name: grafana.grafana.alloy
+  vars:
+    alloy_version: "{{ puppeteers_grafana_alloy_version }}"
+    alloy_env_file_vars:
+      CUSTOM_ARGS: "--disable-reporting"
+  when: >
+    puppeteers_grafana_alloy_manage_install and (
+      ( ansible_facts['os_family'] == 'Debian' and
+        ansible_facts['distribution'] == 'Ubuntu' and
+        ansible_facts['distribution_version'] is version('22.04', '>=')
+      ) or ansible_facts['os_family'] != 'Debian')

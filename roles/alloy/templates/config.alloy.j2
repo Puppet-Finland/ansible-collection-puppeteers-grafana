@@ -1,0 +1,82 @@
+// Managed by Ansible
+
+logging {
+  format = "logfmt"
+  level  = "info"
+}
+
+loki.source.journal "kernel" {
+    matches       = "_TRANSPORT=kernel"
+    forward_to    = [loki.write.default.receiver]
+    relabel_rules = loki.relabel.journal.rules
+    max_age       = "12h"
+
+    labels = {
+        source      = "journal",
+        environment = "beta",
+    }
+}
+
+loki.source.journal "systemd" {
+  forward_to = [loki.process.service_restarts.receiver]
+  relabel_rules = loki.relabel.journal.rules
+
+   labels = {
+        source      = "journal",
+        deployment  = "{{ ansible_local['deployment']['name'] }}",
+    }
+}
+
+loki.process "service_restarts" {
+  stage.match {
+    selector           = "{job=~\".+\"} !~ \"Scheduled restart job, restart counter is \""
+    action             = "drop"
+    drop_counter_reason = "not_a_restart_line"
+  }
+
+  stage.regex {
+
+    expression = "(?P<restarted_unit>[a-zA-Z0-9._-]+): Scheduled restart job, restart counter is at (?P<restart_count>[0-9]+).*"
+    labels_from_groups = true
+  }
+
+  forward_to = [loki.write.default.receiver]
+}
+
+
+
+loki.relabel "journal" {
+  forward_to = []
+
+  rule {
+    source_labels = ["__journal__hostname"]
+    target_label  = "host"
+  }
+
+  rule {
+      source_labels = ["__journal__systemd_unit"]
+      target_label  = "unit"
+  }
+
+  rule {
+      source_labels = ["__journal__systemd_unit"]
+      regex         = "(.*)\\.service"
+      target_label  = "service"
+  }
+
+  rule {
+      source_labels = ["__journal_syslog_identifier"]
+      target_label  = "syslog_identifier"
+  }
+
+  rule {
+      source_labels = ["__journal_priority_keyword"]
+      target_label  = "level"
+  }
+}
+
+loki.write "default" {
+  endpoint {
+    url = "{{ puppeteers_grafana_alloy_loki_endpoint_url }}"
+  }
+}
