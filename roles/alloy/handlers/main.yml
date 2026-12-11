@@ -1,10 +1,6 @@
 ---
-- name: Validate Base Config
-  ansible.builtin.command: alloy validate "/etc/alloy/config.alloy"
-  changed_when: false
-
-- name: Validate Loki Config
-  ansible.builtin.command: alloy validate "{{ puppeteers_grafana_alloy_confd }}/loki.alloy"
+- name: Validate Alloy Config
+  ansible.builtin.command: /usr/bin/alloy validate "/etc/alloy/config.alloy"
   changed_when: false
 
 - name: Restart Alloy
