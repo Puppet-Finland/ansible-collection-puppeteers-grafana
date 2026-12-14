@@ -1,0 +1,4 @@
+---
+puppeteers_grafana_alloy_loki_endpoint_url: null
+puppeteers_grafana_alloy_version: "1.22.0"
+puppeteers_grafana_alloy_manage_install: true

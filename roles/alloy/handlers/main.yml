@@ -1,0 +1,10 @@
+---
+- name: Validate Alloy Config
+  ansible.builtin.command: /usr/bin/alloy validate "/etc/alloy/config.alloy"
+  changed_when: false
+
+- name: Restart Alloy
+  ansible.builtin.systemd:
+    name: alloy
+    state: restarted
+  become: yes
