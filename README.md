@@ -4,4 +4,4 @@ This is a collection of wrappers and extra value added on top of grafana tools f
 
 ## Roles
 
-- [alloy](./roles/README.md)
+- [alloy](./roles/alloy/README.md)
